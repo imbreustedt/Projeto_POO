@@ -9,11 +9,12 @@ class AbrirContaUI:
         email = st.text_input("Informe o e-mail")
         fone = st.text_input("Informe o fone")
         senha = st.text_input("Informe a senha", type="password")
+
         if st.button("Inserir"):
             try:
                 Service.cliente_inserir(nome, email, fone, senha)
                 st.success("Conta criada com sucesso")
-                time.sleep(2)
-                st.rerun()
-            except ValueError as e:
-                st.error(e)
+            except ValueError as erro:
+                st.error(erro)
+        time.sleep(2)
+        st.rerun()

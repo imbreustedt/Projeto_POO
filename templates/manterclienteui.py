@@ -28,10 +28,10 @@ class ManterClienteUI:
             try:
                 Service.cliente_inserir(nome, email, fone, senha)
                 st.success("Cliente inserido com sucesso")
-                time.sleep(2)
-                st.rerun()
-            except ValueError as e:
-                st.error(e)
+            except ValueError as erro:
+                st.error(erro)
+            time.sleep(2)
+            st.rerun()
     def atualizar():
         clientes = Service.cliente_listar()
         if len(clientes) == 0: st.write("Nenhum cliente cadastrado")
@@ -46,17 +46,21 @@ class ManterClienteUI:
                     id = op.get_id()
                     Service.cliente_atualizar(id, nome, email, fone, senha)
                     st.success("Cliente atualizado com sucesso")
-                except ValueError as e:
-                    st.error(e)
+                except ValueError as erro:
+                    st.error(erro)
+                time.sleep(2)
+                st.rerun()
     def excluir():
         clientes = Service.cliente_listar()
         if len(clientes) == 0: st.write("Nenhum cliente cadastrado")
         else: 
             op = st.selectbox("Exclusão de Clientes", clientes)
-            if st.button("Excluir"): 
+            if st.button("Excluir"):
                 try:
                     id = op.get_id()
                     Service.cliente_excluir(id)
                     st.success("Cliente excluído com sucesso")
-                except ValueError as e:
-                    st.error(e)
+                except ValueError as erro:
+                    st.error(erro)
+                time.sleep(2)
+                st.rerun()

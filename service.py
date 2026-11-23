@@ -1,15 +1,15 @@
 from models.cliente import Cliente         # entidade
-from models.clientedao import ClienteDAO   # persistência
+from sql.clientedao import ClienteDAO   # persistência
 from models.servico import Servico
-from models.servicodao import ServicoDAO
+from sql.servicodao import ServicoDAO
 from models.horario import Horario
-from models.horariodao import HorarioDAO
+from sql.horariodao import HorarioDAO
 from models.profissional import Profissional
-from models.profissionaldao import ProfissionalDAO
+from sql.profissionaldao import ProfissionalDAO
 from models.atendimento import Atendimento
-from models.atendimentodao import AtendimentoDAO
+from sql.atendimentodao import AtendimentoDAO
 from models.atendimentoitem import AtendimentoItem
-from models.atendimentoitemdao import AtendimentoItemDAO
+from sql.atendimentoitemdao import AtendimentoItemDAO
 from datetime import datetime, timedelta
 
 class Service:

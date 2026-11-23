@@ -65,3 +65,4 @@ class ManterAtendimentoUI:
                 id = op.get_id()
                 Service.atendimento_excluir(id)
                 st.success("Atendimento excluído com sucesso")
+

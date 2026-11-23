@@ -1,10 +1,10 @@
-from models.cliente import Cliente
-from models.dao import DAO
+from models.servico import Servico
+from json.dao import DAO
 import json
 
-class ClienteDAO(DAO):
+class ServicoDAO(DAO):
     def __init__(self):
-        super().__init__("clientes.json")
+        super().__init__("servicos.json")
 
     def _abrir(self):  
         try:  
@@ -13,12 +13,12 @@ class ClienteDAO(DAO):
             arquivo.close()
             self._objetos = []
             for dic in list_dic:
-                obj = Cliente.from_json(dic)
+                obj = Servico.from_json(dic)
                 self._objetos.append(obj)
         except FileNotFoundError:
             pass
 
     def _salvar(self):    
         arquivo = open(self._arquivo, mode = "w")
-        json.dump(self._objetos, arquivo, default = Cliente.to_json, indent = 2)
+        json.dump(self._objetos, arquivo, default = Servico.to_json, indent = 2)
         arquivo.close()

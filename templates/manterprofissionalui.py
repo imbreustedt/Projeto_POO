@@ -28,10 +28,10 @@ class ManterProfissionalUI:
             try:
                 Service.profissional_inserir(nome, email, especialidade, senha)
                 st.success("Profissional inserido com sucesso")
-                time.sleep(2)
-                st.rerun()
-            except ValueError as e:
-                st.error(e)
+            except ValueError as erro:
+                st.error(erro)
+            time.sleep(2)
+            st.rerun()
     def atualizar():
         profissionais = Service.profissional_listar()
         if len(profissionais) == 0: st.write("Nenhum profissional cadastrado")
@@ -46,17 +46,22 @@ class ManterProfissionalUI:
                     id = op.get_id()
                     Service.profissional_atualizar(id, nome, email, especialidade, senha)
                     st.success("Profissional atualizado com sucesso")
-                except ValueError as e:
-                    st.error(e)
+                except ValueError as erro:
+                    st.error(erro)
+                time.sleep(2)
+                st.rerun()
     def excluir():
         profissionais = Service.profissional_listar()
         if len(profissionais) == 0: st.write("Nenhum profissional cadastrado")
         else: 
             op = st.selectbox("Exclusão de Profissionais", profissionais)
-            if st.button("Excluir"): 
+            if st.button("Excluir"):
                 try:
                     id = op.get_id()
                     Service.profissional_excluir(id)
                     st.success("Profissional excluído com sucesso")
-                except ValueError as e:
-                    st.error(e)
+                except ValueError as erro:
+                    st.error(erro)
+                time.sleep(2)
+                st.rerun()
+
