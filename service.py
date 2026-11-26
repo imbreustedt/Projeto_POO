@@ -1,23 +1,27 @@
 from models.cliente import Cliente         # entidade
-from sql.clientedao import ClienteDAO   # persistência
+from dao_sql.clientedao import ClienteDAO   # persistência
 from models.servico import Servico
-from sql.servicodao import ServicoDAO
+from dao_sql.servicodao import ServicoDAO
 from models.horario import Horario
-from sql.horariodao import HorarioDAO
+from dao_sql.horariodao import HorarioDAO
 from models.profissional import Profissional
-from sql.profissionaldao import ProfissionalDAO
+from dao_sql.profissionaldao import ProfissionalDAO
 from models.atendimento import Atendimento
-from sql.atendimentodao import AtendimentoDAO
+from dao_sql.atendimentodao import AtendimentoDAO
 from models.atendimentoitem import AtendimentoItem
-from sql.atendimentoitemdao import AtendimentoItemDAO
+from dao_sql.atendimentoitemdao import AtendimentoItemDAO
 from datetime import datetime, timedelta
 
 class Service:
 # ==================== Cliente ====================
     @staticmethod
-    def cliente_inserir(nome, email, fone, senha):
-        Service.validar_email(email)
-        obj = Cliente(0, nome, email, fone, senha)
+    def cliente_inserir(nome, email, fone, senha, foto=""):
+        if email == "admin": raise ValueError("O e-mail 'admin' é reservado.")
+        for c in Service.cliente_listar():
+            if c.get_email() == email: raise ValueError("Email já cadastrado.")
+        for p in Service.profissional_listar():
+            if p.get_email() == email: raise ValueError("Email já cadastrado.")
+        obj = Cliente(0, nome, email, fone, senha, foto)
         ClienteDAO().inserir(obj)
     @staticmethod
     def cliente_listar():
@@ -28,15 +32,18 @@ class Service:
     def cliente_listar_id(id):
         return ClienteDAO().listar_id(id)
     @staticmethod
-    def cliente_atualizar(id, nome, email, fone, senha):
-        Service.validar_email(email, id)
-        obj = Cliente(id, nome, email, fone, senha)
+    def cliente_atualizar(id, nome, email, fone, senha, foto=""):
+        if email == "admin" and id != 1: raise ValueError("O e-mail 'admin' é reservado.")
+        for c in Service.cliente_listar():
+            if c.get_id() != id and c.get_email() == email: raise ValueError("Email já cadastrado.")
+        for p in Service.profissional_listar():
+            if p.get_email() == email: raise ValueError("Email já cadastrado.")
+        obj = Cliente(id, nome, email, fone, senha, foto)
         ClienteDAO().atualizar(obj)
     @staticmethod
     def cliente_excluir(id):
         for h in Service.horario_listar():
-            if h.get_id_cliente() == id:
-                raise ValueError("Não é possível excluir um cliente que possui horários agendados.")
+            if h.get_id_cliente() == id: raise ValueError("Cliente tem horário agendado, impossível excluir.")
         ClienteDAO().excluir(id)
     @staticmethod
     def cliente_visualizar_servicos(id_cliente):
@@ -50,6 +57,8 @@ class Service:
 # ==================== Servico ====================
     @staticmethod
     def servico_inserir(descricao, valor):
+        for i in Service.servico_listar():
+            if descricao == i.get_descricao(): raise ValueError("Serviço já cadastrado")
         obj = Servico(0, descricao, valor)
         ServicoDAO().inserir(obj)
     @staticmethod
@@ -62,18 +71,21 @@ class Service:
         return ServicoDAO().listar_id(id)
     @staticmethod
     def servico_atualizar(id, descricao, valor):
+        for i in Service.servico_listar():
+            if i.get_id() != id and descricao == i.get_descricao(): raise ValueError("Serviço já cadastrado")
         obj = Servico(id, descricao, valor)
         ServicoDAO().atualizar(obj)
     @staticmethod
     def servico_excluir(id):
+        for obj in Service.horario_listar():
+            if obj.get_id_servico() == id: raise ValueError("Serviço já agendado: não é possível mais excluir.")
         ServicoDAO().excluir(id)
 
 # ==================== Horario ====================
     @staticmethod
     def horario_inserir(data, confirmado, id_cliente, id_servico, id_profissional):
         for h in Service.horario_listar():
-            if h.get_data() == data and h.get_id_profissional() == id_profissional:
-                raise ValueError("Este profissional já possui um horário cadastrado nesta data e hora.")
+            if h.get_data() == data and h.get_id_profissional() == id_profissional: raise ValueError("Horário já cadastrado para esse profissional.")
         obj = Horario(0, data)
         obj.set_confirmado(confirmado)
         obj.set_id_cliente(id_cliente)
@@ -91,8 +103,7 @@ class Service:
     @staticmethod
     def horario_atualizar(id, data, confirmado, id_cliente, id_servico, id_profissional):
         for h in Service.horario_listar():
-            if h.get_id() != id and h.get_data() == data and h.get_id_profissional() == id_profissional:
-                raise ValueError("Este profissional já possui um horário cadastrado nesta data e hora.")         
+            if h.get_id() != id and h.get_data() == data and h.get_id_profissional() == id_profissional: raise ValueError("Horário já cadastrado para esse profissional.")
         obj = Horario(id, data)
         obj.set_confirmado(confirmado)
         obj.set_id_cliente(id_cliente)
@@ -101,16 +112,27 @@ class Service:
         HorarioDAO().atualizar(obj)
     @staticmethod
     def horario_excluir(id):
-        h = Service.horario_listar_id(id)
-        if h is not None and h.get_id_cliente() not in [0, None]:
-            raise ValueError("Não é possível excluir um horário que já foi agendado por um cliente.")
+        for h in Service.horario_listar():
+            if h.get_id_cliente() != 0: raise ValueError("Um cliente já agendou esse horário. Impossível exclui-lo")
         HorarioDAO().excluir(id)
+    @staticmethod
+    def horario_listar_disponiveis(id_profissional):
+        r = []
+        agora = datetime.now()
+        for h in Service.horario_listar():
+            if h.get_data() >= agora and h.get_confirmado() == False and h.get_id_cliente() == None and h.get_id_profissional() == id_profissional: r.append(h)
+        r.sort(key = lambda h : h.get_data())
+        return r
 
 # ==================== Profissional ====================
     @staticmethod
-    def profissional_inserir(nome, email, especialidade, senha):
-        Service.validar_email_profissional(email)
-        obj = Profissional(0, nome, email, especialidade, senha)
+    def profissional_inserir(nome, email, especialidade, senha, foto=""):
+        if email == "admin": raise ValueError("O e-mail 'admin' é reservado.")
+        for c in Service.cliente_listar():
+            if c.get_email() == email: raise ValueError("Email já cadastrado.")
+        for p in Service.profissional_listar():
+            if p.get_email() == email: raise ValueError("Email já cadastrado.")
+        obj = Profissional(0, nome, email, especialidade, senha, foto)
         ProfissionalDAO().inserir(obj)
     @staticmethod
     def profissional_listar():
@@ -121,16 +143,33 @@ class Service:
     def profissional_listar_id(id):
         return ProfissionalDAO().listar_id(id)
     @staticmethod
-    def profissional_atualizar(id, nome, email, especialidade, senha):
-        Service.validar_email_profissional(email, id)
-        obj = Profissional(id, nome, email, especialidade, senha)
+    def profissional_atualizar(id, nome, email, especialidade, senha, foto=""):
+        if email == "admin": raise ValueError("O e-mail 'admin' é reservado.")
+        for c in Service.cliente_listar():
+            if c.get_email() == email: raise ValueError("Email já cadastrado.")
+        for p in Service.profissional_listar():
+            if p.get_id() != id and p.get_email() == email: raise ValueError("Email já cadastrado.")
+        obj = Profissional(id, nome, email, especialidade, senha, foto)
         ProfissionalDAO().atualizar(obj)
     @staticmethod
     def profissional_excluir(id):
         for h in Service.horario_listar():
-            if h.get_id_profissional() == id:
-                raise ValueError("Não é possível excluir um profissional que possui horários cadastrados.")
+            if h.get_id_profissional() == id: raise ValueError("Profissional tem horário agendado. Impossível excluir.")
         ProfissionalDAO().excluir(id)
+    
+    @staticmethod
+    def profissional_visualizar_agenda(id_profissional):
+        h = []
+        horarios = Service.horario_listar()
+        for obj in horarios:
+            if obj.get_id_profissional() == id_profissional: h.append(obj)
+        h.sort(key = lambda obj : obj.get_data())
+        return h
+    
+    @staticmethod
+    def profissional_confirmar_servico(horario, cliente):
+        Service.horario_inserir(horario.get_data(), True, cliente.get_id(), horario.get_id_servico(), horario.get_id_profissional())
+        Service.horario_excluir(horario.get_id())
 
 # ==================== Atendimento ====================
     @staticmethod
@@ -170,6 +209,34 @@ class Service:
         a.set_total(valor)
         AtendimentoDAO().atualizar(a)
 
+    @staticmethod
+    def pagar_atendimento(atendimento):
+        a = Service.atendimento_listar_id(atendimento.get_id())
+        a.set_pago(True)
+        AtendimentoDAO().atualizar(a)
+
+    @staticmethod
+    def total_atendimentos(dt_incial, dt_final):
+        r = ProfissionalDAO().listar()
+        r.sort(key = lambda obj : obj.get_nome().casefold())
+        dic = {}
+        for obj in r:
+            dic[obj.get_id()] = 0
+        horarios = HorarioDAO().listar()
+        for h in horarios:
+            if h.get_confirmado() and dt_incial <= h.get_data().date() <= dt_final: dic[h.get_id_profissional()] = dic[h.get_id_profissional()] + 1
+        return dic
+
+    @staticmethod
+    def total_meus_atendimentos(id_profissional, dt_inicial, dt_final):
+        servicos = ServicoDAO().listar()
+        servicos.sort(key=lambda obj: obj.get_descricao().casefold())
+        dic = {s.get_id(): 0 for s in servicos}
+        for h in HorarioDAO().listar():
+            if h.get_confirmado() and h.get_id_profissional() == id_profissional and h.get_id_servico() in dic and dt_inicial <= h.get_data().date() <= dt_final:
+                dic[h.get_id_servico()] += 1
+        return dic
+
 # ==================== AtendimentoItem ====================
     @staticmethod
     def atendimentoitem_inserir(qtd, valor, id_atendimento, id_servico):
@@ -195,7 +262,22 @@ class Service:
     def atendimentoitem_excluir(id):
         AtendimentoItemDAO().excluir(id)
 
-# ==================== Partes avulsas ====================
+
+# ==================== Partes Avulsas ====================
+
+    @staticmethod
+    def abrir_agenda(data, horario_inicial, horario_final, intervalo, id_profissional):
+        h_inicio, m_inicio = map(int, horario_inicial.split(":"))
+        h_final, m_final = map(int, horario_final.split(":"))
+        inicial = timedelta(hours=h_inicio, minutes=m_inicio)
+        final = timedelta(hours=h_final, minutes=m_final)
+        inter = timedelta(minutes=int(intervalo))
+        data = datetime.strptime(data, "%d/%m/%Y")
+        while inicial < final:
+            data_datetime = data + inicial
+            Service.horario_inserir(data_datetime, False, None, None, id_profissional)
+            inicial += inter
+
     @staticmethod
     def cliente_criar_admin():
         for c in Service.cliente_listar():
@@ -219,54 +301,29 @@ class Service:
         return None
 
     @staticmethod
-    def pagar_atendimento(atendimento):
-        a = Service.atendimento_listar_id(atendimento.get_id())
-        a.set_pago(True)
-        AtendimentoDAO().atualizar(a)
-
-    @staticmethod
-    def profissional_visualizar_agenda(id_profissional):
-        h = []
-        horarios = Service.horario_listar()
-        for obj in horarios:
-            if obj.get_id_profissional() == id_profissional: h.append(obj)
-        h.sort(key = lambda obj : obj.get_data())
-        return h
-    
-    @staticmethod
-    def profissional_confirmar_servico(horario, cliente):
-        Service.horario_inserir(horario.get_data(), True, cliente.get_id(), horario.get_id_servico(), horario.get_id_profissional())
-        Service.horario_excluir(horario.get_id())
-
-    @staticmethod
-    def horario_listar_disponiveis(id_profissional):
-        r = []
-        agora = datetime.now()
+    def agenda_semana():
+        hoje = datetime.now().date()
+        limite = hoje + timedelta(days=6)
+        agendados = []
         for h in Service.horario_listar():
-            if h.get_data() >= agora and h.get_confirmado() == False and h.get_id_cliente() == None and h.get_id_profissional() == id_profissional: r.append(h)
-        r.sort(key = lambda h : h.get_data())
-        return r
+            if h.get_id_cliente() not in [None, 0] and hoje <= h.get_data().date() <= limite:
+                agendados.append(h)
+        agendados.sort(key=lambda obj: obj.get_data())
+        return agendados
 
+# ========================== Nova Funcionalidade ==========================
     @staticmethod
-    def abrir_agenda(data, horario_inicial, horario_final, intervalo, id_profissional):
-        h_inicio, m_inicio = map(int, horario_inicial.split(":"))
-        h_final, m_final = map(int, horario_final.split(":"))
-        inicial = timedelta(hours=h_inicio, minutes=m_inicio)
-        final = timedelta(hours=h_final, minutes=m_final)
-        inter = timedelta(minutes=int(intervalo))
-        data = datetime.strptime(data, "%d/%m/%Y")
-        while inicial < final:
-            data_datetime = data + inicial
-            Service.horario_inserir(data_datetime, False, None, None, id_profissional)
-            inicial += inter
-            
-    @staticmethod
-    def validar_email(email, id_atual=0, tipo="cliente"):
-        if email == "admin": 
-            raise ValueError("O e-mail 'admin' é reservado.")
-        for c in Service.cliente_listar():
-            if c.get_email() == email and not (tipo == "cliente" and c.get_id() == id_atual):
-                raise ValueError("Este e-mail já está cadastrado por um cliente.")
-        for p in Service.profissional_listar():
-            if p.get_email() == email and not (tipo == "profissional" and p.get_id() == id_atual):
-                raise ValueError("Este e-mail já está cadastrado por um profissional.")
+    def historico_paciente(id_cliente):
+        historico = []
+        for a in Service.atendimento_listar():
+            h = Service.horario_listar_id(a.get_id_horario())
+            if h is not None and h.get_id_cliente() == id_cliente:
+                prof = Service.profissional_listar_id(h.get_id_profissional())
+                serv = Service.servico_listar_id(h.get_id_servico())
+                historico.append({
+                    "atendimento": a,
+                    "profissional": prof.get_nome() if prof else "Não informado",
+                    "servico": serv.get_descricao() if serv else "Não informado"
+                })
+        historico.sort(key=lambda item: item["atendimento"].get_data(), reverse=True)
+        return historico

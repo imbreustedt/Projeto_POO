@@ -10,8 +10,8 @@ class Horario:
         self.set_id_profissional(0)
 
     def set_id(self, id): self.__id = id
-    def set_data(self, data):
-        if data.year < 2025: raise ValueError("A data não pode ser anterior ao ano de 2025.")
+    def set_data(self, data): 
+        if data.year < 2025: raise ValueError("Data anterior ao ano de 2025.")
         self.__data = data
     def set_confirmado(self, confirmado): self.__confirmado = confirmado
     def set_id_cliente(self, id_cliente): self.__id_cliente = id_cliente
@@ -27,8 +27,8 @@ class Horario:
 
 
     def __str__(self):
-        return f"{self.__id} - {self.__data.strftime('%d/%m/%Y %H:%M')} - {self.__confirmado}"  
-      
+        return f"{self.__id} - {self.__data.strftime("%d/%m/%Y %H:%M")} - {self.__confirmado}"
+    
     def to_json(self):
         return {"id":self.__id, "data":self.__data.strftime("%d/%m/%Y %H:%M"), "confirmado": self.__confirmado, "id_cliente": self.__id_cliente, "id_servico": self.__id_servico, "id_profissional": self.__id_profissional}
         
@@ -40,3 +40,4 @@ class Horario:
         horario.set_id_servico(dic["id_servico"])
         horario.set_id_profissional(dic["id_profissional"])
         return horario
+
