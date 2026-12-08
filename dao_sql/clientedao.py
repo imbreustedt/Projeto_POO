@@ -13,7 +13,7 @@ class ClienteDAO(DAO):
 
     def listar(self):
         self.abrir()
-        sql = 'SELECT * FROM cliente'
+        sql = 'SELECT id, nome, email, fone, senha, foto FROM cliente'
         cursor = self.execute(sql)
         rows = cursor.fetchall()
         objs = [Cliente(id, nome, email, fone, senha, foto or "") for (id, nome, email, fone, senha, foto) in rows]
@@ -22,10 +22,10 @@ class ClienteDAO(DAO):
 
     def listar_id(self, id):
         self.abrir()
-        sql = 'SELECT * FROM cliente WHERE id = ?'
+        sql = 'SELECT id, nome, email, fone, senha, foto FROM cliente WHERE id = ?'
         cursor = self.execute(sql, (id,))
         row = cursor.fetchone()
-        obj = Cliente(*row or "") if row else None
+        obj = Cliente(*row) if row else None
         self.fechar()
         return obj
 

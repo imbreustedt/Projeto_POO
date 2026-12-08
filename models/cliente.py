@@ -34,7 +34,7 @@ class Cliente:
     def get_foto(self): return self.__foto
 
     def __str__(self):
-        return f"{self.__id} - {self.__nome} - {self.__email} - {self.__fone} - {self.___foto}"
+        return f"{self.__id} - {self.__nome} - {self.__email} - {self.__fone}"
     
     def to_json(self):
         return { "id":self.__id, "nome":self.__nome, "email":self.__email, "fone":self.__fone, "senha":self.__senha, "foto":self.__foto}

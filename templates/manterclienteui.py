@@ -31,7 +31,6 @@ class ManterClienteUI:
             try:
                 foto = base64.b64encode(arquivo_foto.getvalue()).decode("utf-8") if arquivo_foto else ""
                 Service.cliente_inserir(nome, email, fone, senha, foto)
-                Service.cliente_inserir(nome, email, fone, senha)
                 st.success("Cliente inserido com sucesso")
             except ValueError as erro:
                 st.error(erro)

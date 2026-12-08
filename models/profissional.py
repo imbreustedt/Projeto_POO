@@ -23,7 +23,7 @@ class Profissional:
         if senha == "": raise ValueError("Senha deve ser informada")
         self.__senha = senha
     def set_foto(self, foto):
-        self.__foto == foto
+        self.__foto = foto
 
     def get_id(self) : return self.__id
     def get_nome(self) : return self.__nome
@@ -33,7 +33,7 @@ class Profissional:
     def get_foto(self) : return self.__foto
 
     def __str__(self):
-        return f"{self.__id} - {self.__nome} - {self.__email} - {self.__especialidade} - {self.__foto}"
+        return f"{self.__id} - {self.__nome} - {self.__email} - {self.__especialidade}"
     
     def to_json(self):
         return { "id":self.__id, "nome":self.__nome, "email":self.__email, "especialidade":self.__especialidade, "senha": self.__senha, "foto":self.__foto}

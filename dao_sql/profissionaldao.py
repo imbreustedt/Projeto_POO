@@ -5,37 +5,37 @@ class ProfissionalDAO(DAO):
     def inserir(self, obj):
         self.abrir()
         sql = '''
-            INSERT INTO profissional (nome, email, fone, senha, foto)
+            INSERT INTO profissional (nome, email, especialidade, senha, foto)
             VALUES (?, ?, ?, ?, ?)
         '''
-        self.execute(sql, (obj.get_nome(), obj.get_email(), obj.get_fone(), obj.get_senha(), obj.get_foto()))
+        self.execute(sql, (obj.get_nome(), obj.get_email(), obj.get_especialidade(), obj.get_senha(), obj.get_foto()))
         self.fechar()
 
     def listar(self):
         self.abrir()
-        sql = 'SELECT * FROM profissional'
+        sql = 'SELECT id, nome, email, especialidade, senha, foto FROM profissional'
         cursor = self.execute(sql)
         rows = cursor.fetchall()
-        objs = [Profissional(id, nome, email, fone, senha, foto or "") for (id, nome, email, fone, senha, foto) in rows]
+        objs = [Profissional(id, nome, email, especialidade, senha, foto or "") for (id, nome, email, especialidade, senha, foto) in rows]
         self.fechar()
         return objs
 
     def listar_id(self, id):
         self.abrir()
-        sql = 'SELECT * FROM profissional WHERE id = ?'
+        sql = 'SELECT id, nome, email, especialidade, senha, foto FROM profissional WHERE id = ?'
         cursor = self.execute(sql, (id,))
         row = cursor.fetchone()
-        obj = Profissional(*row or "") if row else None
+        obj = Profissional(*row) if row else None
         self.fechar()
         return obj
 
     def atualizar(self, obj):
         self.abrir()
         sql = '''
-            UPDATE profissional SET nome=?, email=?, fone=?, senha=?, foto=?
+            UPDATE profissional SET nome=?, email=?, especialidade=?, senha=?, foto=?
             WHERE id=?
         '''
-        self.execute(sql, (obj.get_nome(), obj.get_email(), obj.get_fone(), obj.get_senha(),obj.get_foto(), obj.get_id()))
+        self.execute(sql, (obj.get_nome(), obj.get_email(), obj.get_especialidade(), obj.get_senha(),obj.get_foto(), obj.get_id()))
         self.fechar()
 
     def excluir(self, id):
