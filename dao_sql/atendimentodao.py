@@ -9,7 +9,8 @@ class AtendimentoDAO(DAO):
             INSERT INTO atendimento (data, queixa_principal, historico_saude, avaliacao, prescricao, id_horario)
             VALUES (?, ?, ?, ?, ?, ?)
         '''
-        self.execute(sql, (obj.get_data().strftime('%d/%m/%Y %H:%M'), obj.get_queixa_principal(), obj.get_historico_saude(), obj.get_avaliacao(), obj.get_prescricao(), obj.get_id_horario()))
+        cursor = self.execute(sql, (obj.get_data().strftime('%d/%m/%Y %H:%M'), obj.get_queixa_principal(), obj.get_historico_saude(), obj.get_avaliacao(), obj.get_prescricao(), obj.get_id_horario()))
+        obj.set_id(cursor.lastrowid)
         self.fechar()
 
     def listar(self):

@@ -7,7 +7,7 @@ class AtendimentoItemDAO(DAO):
         self.abrir()
         sql = '''
             INSERT INTO atendimentoitem (qtd, valor, id_atendimento, id_servico)
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?)
         '''
         self.execute(sql, (obj.get_qtd(), obj.get_valor(), obj.get_id_atendimento(), obj.get_id_servico()))
         self.fechar()

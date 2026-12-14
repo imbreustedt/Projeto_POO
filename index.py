@@ -58,7 +58,7 @@ class IndexUI:
         if op == "Meus Serviços": VisualizarServicosUI.main()
         if op == "Pagar Atendimento": PagarAtendimentoUI.main()
     def menu_profissional():
-        op = st.sidebar.selectbox("Menu", ["Meus Dados", "Abrir Agenda", "Minha Agenda", "Confirmar Serviço", "Registrar Atendimento", "Totalizar Meus Atendimentos, Histórico do Paciente"])
+        op = st.sidebar.selectbox("Menu", ["Meus Dados", "Abrir Agenda", "Minha Agenda", "Confirmar Serviço", "Registrar Atendimento", "Totalizar Meus Atendimentos", "Histórico do Paciente"])
         if op == "Meus Dados": PerfilProfissionalUI.profissional_main()
         if op == "Abrir Agenda": AbrirAgendaUI.main()
         if op == "Minha Agenda": VisualizarAgendaUI.main()
